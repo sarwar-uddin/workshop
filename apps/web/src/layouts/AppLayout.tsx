@@ -14,6 +14,10 @@ function AppLayout() {
         <NavLink to="/products">
           Products
         </NavLink>
+        {' | '}
+        <NavLink to="/customers">
+          Customers
+        </NavLink>
       </nav>
 
       <main>

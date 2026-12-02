@@ -84,3 +84,56 @@ export async function createProduct(input: CreateProductInput): Promise<Product>
   })
   return data.product
 }
+
+// Mirrors the API's Customer. The API normalises phone ("01712-345 678"
+// becomes "01712345678") and lowercases email.
+export type Customer = {
+  id: string
+  name: string
+  phone: string
+  email: string | null
+  address: string | null
+  notes: string | null
+  status: 'active' | 'archived'
+  createdAt: string
+  updatedAt: string
+}
+
+// Optional text fields accept "" to mean "not set"; the API stores NULL.
+export type CreateCustomerInput = {
+  name: string
+  phone: string
+  email?: string
+  address?: string
+  notes?: string
+}
+
+export type UpdateCustomerInput = Partial<
+  Omit<CreateCustomerInput, 'email' | 'address' | 'notes'> & {
+    email: string | null
+    address: string | null
+    notes: string | null
+    status: Customer['status']
+  }
+>
+
+export async function getCustomers(): Promise<Customer[]> {
+  const data = await request<{ customers: Customer[] }>('/api/customers')
+  return data.customers
+}
+
+export async function createCustomer(input: CreateCustomerInput): Promise<Customer> {
+  const data = await request<{ customer: Customer }>('/api/customers', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+  return data.customer
+}
+
+export async function updateCustomer(id: string, changes: UpdateCustomerInput): Promise<Customer> {
+  const data = await request<{ customer: Customer }>(`/api/customers/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
+  })
+  return data.customer
+}
