@@ -10,10 +10,10 @@ Tracks the build against the project's milestones and backlog. Hashes point at t
 | M1 TypeScript foundation | Done (`cdcb6e5`) |
 | M2 React fundamentals | Done (`59c76ac`) |
 | M3 React architecture | Done (`b0af2a7`) |
-| M4 PostgreSQL + schema | **In progress.** categories/products done; remaining tables come with their slices |
+| M4 PostgreSQL + schema | **In progress.** categories, products, customers done; remaining tables come with their slices |
 | M5 Express API | Partly done: products API, validation, error contract. Pagination/filtering still to do |
 | M6 Auth | Not started |
-| M7 Products + customers | Products API done; customers not started; product UI to be rebuilt (items 10–11) |
+| M7 Products + customers | Products and customers APIs done, customers list/add/archive UI done; product UI to be rebuilt (items 10–11) |
 | M8 Orders + transactions | Not started |
 | M9 Inventory + dashboard | Not started |
 | M10 Testing | **Started.** API integration harness (Vitest + Supertest, `workshop_test` DB) covering products, categories, health. Unit + Playwright to come |
@@ -33,18 +33,18 @@ Tracks the build against the project's milestones and backlog. Hashes point at t
 - [x] 9. Product create/update API (`44cc4fe`)
 - [ ] 10. Product list UI: a proper table, status/stock display, archived filter
 - [ ] 11. Product form UI: React Hook Form + Zod, inline field errors, edit mode
-- [ ] 12–13. Customers API + UI
-- [x] 29. API integration tests: harness + products/categories/health coverage. Every new endpoint adds its tests in the same slice
+- [x] 12–13. Customers API + UI: migration, CRUD (archive instead of delete), integration tests, list/add/archive page
+- [x] 29. API integration tests: harness + products/categories/customers/health coverage. Every new endpoint adds its tests in the same slice
 - [x] 34. CI: GitHub Actions on every PR and push to `main` (pulled forward)
 - [ ] 14–37 (except 29, 34). Orders, inventory adjustments, dashboard, auth, tests, deployment and release
 
 ## Known gaps
 
 - No unit tests or browser (Playwright) tests yet. The web app is still checked by hand.
-- `GET /api/products` has no pagination, filtering or search.
+- `GET /api/products` and `GET /api/customers` have no pagination, filtering or search.
 - The product form is a minimal placeholder (item 11 replaces it).
 
 ## Next session: pick one direction
 
-1. **Customers slice (items 12–13), recommended:** the first slice built test-first: migration, API, and tests together, following the products pattern.
-2. **Product UI (items 10–11),** with React Hook Form + Zod on the client.
+1. **Product UI + list querying (items 10–11), recommended:** filters (`status`, `categoryId`, `q`) and pagination on `GET /api/products` (then the same for customers), a real products table, and React Hook Form + Zod for the product and customer forms.
+2. **Orders + stock movements (M8):** `orders`, `order_items` with price snapshots, and the `stock_movements` ledger, all written in one transaction. Customers now exist for orders to reference.

@@ -65,7 +65,7 @@ apps/
     src/
       app/                App, QueryClient
       layouts/            AppLayout
-      features/           dashboard/, products/
+      features/           dashboard/, products/, customers/
       lib/api.ts          typed API client + ApiError
 docs/                     database, decisions, progress
 ```
@@ -139,11 +139,16 @@ All responses are JSON. Errors share one shape:
 | POST | `/api/products` | Create: `sku`, `name`, `price`, optional `description`, `categoryId` | 201 `{ product }` + `Location` |
 | PATCH | `/api/products/:id` | Partial update of the fields above, plus `status` (`active`/`archived`) | 200 `{ product }` |
 | GET | `/api/categories` | All categories | 200 `{ categories }` |
+| GET | `/api/customers` | All customers, archived included, by name | 200 `{ customers }` |
+| GET | `/api/customers/:id` | One customer | 200 `{ customer }` |
+| POST | `/api/customers` | Create: `name`, `phone`, optional `email`, `address`, `notes` | 201 `{ customer }` + `Location` |
+| PATCH | `/api/customers/:id` | Partial update of the fields above, plus `status` (`active`/`archived`) | 200 `{ customer }` |
 
 Notes:
 
 - **`price` is a string** (`"1850.00"`), both in requests and in responses. Money never passes through a float.
 - **`stockQuantity` is read-only.** Stock will change only through inventory adjustments, each of which records a movement.
+- **Customer `phone` is normalised:** spaces, dashes, dots and parentheses are removed, leaving 6–15 digits with an optional leading `+`. `email` is lowercased. Empty optional fields are stored as `null`.
 - **Error codes:**
 
   | Code | Status | When |
@@ -152,7 +157,10 @@ Notes:
   | `INVALID_JSON` | 400 | The request body is not valid JSON |
   | `CATEGORY_NOT_FOUND` | 400 | `categoryId` doesn't match a category |
   | `PRODUCT_NOT_FOUND` | 404 | No product with that id (a malformed id also gets 404) |
+  | `CUSTOMER_NOT_FOUND` | 404 | No customer with that id (a malformed id also gets 404) |
   | `SKU_TAKEN` | 409 | Another product already has that SKU, in any letter case |
+  | `PHONE_TAKEN` | 409 | Another customer already has that phone number (after normalising) |
+  | `EMAIL_TAKEN` | 409 | Another customer already has that email, in any letter case |
   | `INTERNAL_SERVER_ERROR` | 500 | Anything unexpected; the real error is logged on the server |
 
 ## License
