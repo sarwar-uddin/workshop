@@ -4,6 +4,7 @@
 
 import express from "express";
 import { categoryRouter } from "./categories/category.routes.js";
+import { customerRouter } from "./customers/customer.routes.js";
 import { errorHandler } from "./errors/errorHandler.js";
 import { productRouter } from "./products/product.routes.js";
 
@@ -19,6 +20,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/products", productRouter);
 app.use("/api/categories", categoryRouter);
+app.use("/api/customers", customerRouter);
 
 // Registered last: Express only reaches it when a route above throws or rejects.
 app.use(errorHandler);

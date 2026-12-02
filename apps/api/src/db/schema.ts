@@ -77,3 +77,34 @@ export const products = pgTable(
     check("products_stock_non_negative", sql`${t.stockQuantity} >= 0`),
   ],
 );
+
+export const customerStatus = pgEnum("customer_status", ["active", "archived"]);
+
+export const customers = pgTable(
+  "customers",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    // Stored normalised: digits with an optional leading "+", so
+    // "01712-345 678" and "01712345678" are the same customer. The API
+    // normalises before writing; the CHECK below guards anything else.
+    phone: text("phone").notNull(),
+    // Optional, stored lowercased by the API.
+    email: text("email"),
+    address: text("address"),
+    notes: text("notes"),
+    // Customers are archived, not deleted, once orders refer to them.
+    status: customerStatus("status").notNull().default("active"),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("customers_phone_unique").on(t.phone),
+    // lower() as a backstop even though the API lowercases: any other writer
+    // (a seed, a script) still can't create a case-only duplicate. Multiple
+    // NULL emails are fine: NULLs are distinct in a unique index.
+    uniqueIndex("customers_email_lower_unique").on(sql`lower(${t.email})`),
+    check("customers_name_not_blank", sql`btrim(${t.name}) <> ''`),
+    check("customers_phone_format", sql`${t.phone} ~ '^\\+?[0-9]{6,15}$'`),
+    check("customers_email_not_blank", sql`btrim(${t.email}) <> ''`),
+  ],
+);
