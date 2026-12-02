@@ -2,5 +2,11 @@
   "name": "workshop",
   "private": true,
   "license": "AGPL-3.0-or-later",
-  "packageManager": "pnpm@11.26.0"
+  "packageManager": "pnpm@11.26.0",
+  "scripts": {
+    "typecheck": "pnpm --filter @workshop/api typecheck && pnpm --filter @workshop/web exec tsc -b",
+    "lint": "pnpm --filter @workshop/web lint",
+    "build": "pnpm --filter @workshop/web build",
+    "test": "pnpm --filter @workshop/api test"
+  }
 }

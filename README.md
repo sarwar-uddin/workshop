@@ -84,7 +84,7 @@ pnpm --filter @workshop/api dev          # API on :3000
 pnpm --filter @workshop/web dev          # web on :5173
 ```
 
-Typecheck: `pnpm --filter @workshop/api typecheck` (includes tests) and `pnpm --filter @workshop/web exec tsc -b`.
+Checks from the repo root: `pnpm typecheck` (API including tests, plus web), `pnpm lint`, `pnpm build` (web), `pnpm test` (API).
 
 ### Tests
 
@@ -101,6 +101,10 @@ API tests use Vitest + Supertest and run against a real PostgreSQL database, `wo
 - Tests refuse to start if the database name doesn't end in `_test`.
 
 The Postgres container must be running (`docker compose up -d db`).
+
+### CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `pnpm typecheck`, `pnpm lint`, `pnpm build` and `pnpm test` on every pull request and every push to `main`. The API tests run against a `postgres:18` service container, so a broken migration or failing test blocks the PR.
 
 ### Database workflow
 

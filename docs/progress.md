@@ -17,7 +17,7 @@ Tracks the build against the project's milestones and backlog. Hashes point at t
 | M8 Orders + transactions | Not started |
 | M9 Inventory + dashboard | Not started |
 | M10 Testing | **Started.** API integration harness (Vitest + Supertest, `workshop_test` DB) covering products, categories, health. Unit + Playwright to come |
-| M11 Operations + deployment | Not started |
+| M11 Operations + deployment | **Started.** CI (GitHub Actions: typecheck, lint, build, API tests on Postgres 18) on every PR |
 | M12 Delivery + release | Not started |
 
 ## Backlog status
@@ -35,17 +35,16 @@ Tracks the build against the project's milestones and backlog. Hashes point at t
 - [ ] 11. Product form UI: React Hook Form + Zod, inline field errors, edit mode
 - [ ] 12–13. Customers API + UI
 - [x] 29. API integration tests: harness + products/categories/health coverage. Every new endpoint adds its tests in the same slice
-- [ ] 14–37 (except 29). Orders, inventory adjustments, dashboard, auth, tests, deployment and release
+- [x] 34. CI: GitHub Actions on every PR and push to `main` (pulled forward)
+- [ ] 14–37 (except 29, 34). Orders, inventory adjustments, dashboard, auth, tests, deployment and release
 
 ## Known gaps
 
 - No unit tests or browser (Playwright) tests yet. The web app is still checked by hand.
-- No CI: tests only run when someone runs `pnpm test` locally.
 - `GET /api/products` has no pagination, filtering or search.
 - The product form is a minimal placeholder (item 11 replaces it).
 
 ## Next session: pick one direction
 
 1. **Customers slice (items 12–13), recommended:** the first slice built test-first: migration, API, and tests together, following the products pattern.
-2. **CI (item 34, pulled forward):** a GitHub Actions workflow with a Postgres service container that runs typecheck and tests on every PR. Small, and it protects `main` from here on.
-3. **Product UI (items 10–11),** with React Hook Form + Zod on the client.
+2. **Product UI (items 10–11),** with React Hook Form + Zod on the client.
