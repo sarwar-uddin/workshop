@@ -8,6 +8,13 @@
       "when": 1795795343220,
       "tag": "0000_init_categories_products",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796230999866,
+      "tag": "0001_add_customers",
+      "breakpoints": true
     }
   ]
 }

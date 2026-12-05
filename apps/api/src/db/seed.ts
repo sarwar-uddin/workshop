@@ -1,12 +1,13 @@
 // Demo data for local development: `pnpm --filter @workshop/api db:seed`
 //
 // Safe to run repeatedly. Rows that already exist (matched by the unique
-// category name / SKU indexes) are skipped instead of duplicated, and the whole
-// seed runs in one transaction, so a failure part-way leaves the DB unchanged.
+// category name / SKU / customer phone indexes) are skipped instead of
+// duplicated, and the whole seed runs in one transaction, so a failure
+// part-way leaves the DB unchanged.
 
 import { inArray } from "drizzle-orm";
 import { db, pool } from "./client.js";
-import { categories, products } from "./schema.js";
+import { categories, customers, products } from "./schema.js";
 
 if (process.env.NODE_ENV === "production") {
   throw new Error("Refusing to seed a production database");
@@ -43,6 +44,15 @@ const seedProducts: SeedProduct[] = [
     status: "archived" },
 ];
 
+// Phones are already normalised (the API would do it on the way in).
+const seedCustomers: (typeof customers.$inferInsert)[] = [
+  { name: "Nusrat Jahan", phone: "01712345678", email: "nusrat@example.com", address: "House 12, Road 5, Dhanmondi, Dhaka" },
+  { name: "Tanvir Rahman", phone: "+8801812000111", notes: "Prefers pickup on Fridays." },
+  { name: "Farhana Akter", phone: "01911222333", email: "farhana@example.com" },
+  // Edge case: archived customers still show in the list.
+  { name: "Old Account", phone: "01600000000", status: "archived" },
+];
+
 async function seed() {
   await db.transaction(async (tx) => {
     const insertedCategories = await tx
@@ -70,9 +80,17 @@ async function seed() {
       .onConflictDoNothing()
       .returning({ id: products.id });
 
+    // Matched on the unique phone (and email) indexes, so re-runs skip them.
+    const insertedCustomers = await tx
+      .insert(customers)
+      .values(seedCustomers)
+      .onConflictDoNothing()
+      .returning({ id: customers.id });
+
     console.log(
       `Seeded ${insertedCategories.length}/${categoryNames.length} categories, ` +
-        `${insertedProducts.length}/${seedProducts.length} products (the rest already existed)`,
+        `${insertedProducts.length}/${seedProducts.length} products, ` +
+        `${insertedCustomers.length}/${seedCustomers.length} customers (the rest already existed)`,
     );
   });
 }

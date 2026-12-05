@@ -62,3 +62,14 @@ A short record of choices that would be non-obvious to a new reader (or to futur
 **Decision:** split the Express app from `app.listen()`.
 **Why:** Supertest needs the app without a bound port. It's also where a future graceful-shutdown handler goes, without touching routes.
 
+
+## 2026-12-02: Customers are identified by a normalised phone number
+
+**Decision:** `phone` is required and unique. The API strips spaces, dashes, dots and parentheses, then requires 6–15 digits with an optional leading `+`; a CHECK constraint enforces the same format in the database. `email` is optional, lowercased by the API, and unique on `lower(email)`. Duplicates map to 409 `PHONE_TAKEN` / `EMAIL_TAKEN`, using the same "let the index decide" approach as SKUs.
+**Why:** for this shop, the phone number is how customers are found and contacted; many have no email. Normalising first means `01712-345 678` and `01712345678` can't become two customers.
+**Cost / known gap:** `01712345678` and `+8801712345678` are the same Bangladeshi number but are stored as two different strings, so both could be registered. Converting every number to E.164 (`+880…`) would close this, but it means assuming a default country. Revisit if duplicates show up in practice.
+
+## 2026-12-02: Customers are archived, not deleted
+
+**Decision:** like products, customers have `status: active | archived`, set through `PATCH`, and there is no DELETE endpoint. New customers are always active (`status` is rejected on create). The list returns archived customers too; filtering comes with list querying.
+**Why:** orders (M8) will reference customers, and deleting one would break order history.
